@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cspm
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cspm-scanner
+  namespace: cspm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cspm-scanner
+  template:
+    metadata:
+      labels:
+        app: cspm-scanner
+    spec:
+      containers:
+        - name: cspm-scanner
+          image: rvijay2398/cspm-scanner:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: GROQ_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cspm-secrets
+                  key: GROQ_API_KEY
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "250m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cspm-scanner
+  namespace: cspm
+spec:
+  selector:
+    app: cspm-scanner
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+  type: LoadBalancer
